@@ -390,12 +390,18 @@ function createEatEffect(position, type) {
 }
 
 // ==========================================
-// 06. USER INTERACTION HANDLERS
+// 06. USER INTERACTION HANDLERS (SUPPORT PC & MOBILE)
 // ==========================================
 function setupInteractions() {
+    // Event untuk PC (Mouse)
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mouseup', onMouseUp);
+    
+    // Event untuk HP (Touch)
+    window.addEventListener('touchstart', onTouchStart, { passive: false });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd);
     
     window.addEventListener('keydown', (e) => { 
         keys[e.key] = true; 
@@ -407,9 +413,9 @@ function setupInteractions() {
     window.addEventListener('resize', onWindowResize);
 }
 
-function getMouse3DTargetX(event) {
-    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+function getMouse3DTargetX(clientX, clientY) {
+    mouse.x = (clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(clientY / window.innerHeight) * 2 + 1;
     const planeZ = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     raycaster.setFromCamera(mouse, camera);
     const targetPoint = new THREE.Vector3();
@@ -417,11 +423,12 @@ function getMouse3DTargetX(event) {
     return targetPoint.x;
 }
 
+// --- Handler untuk MOUSE (PC) ---
 function onMouseMove(event) {
     if (!isGameStarted || isPaused || !boo) return;
 
     if (isDraggingBoo) {
-        const targetX = getMouse3DTargetX(event);
+        const targetX = getMouse3DTargetX(event.clientX, event.clientY);
         boo.position.x = Math.max(-4.0, Math.min(4.0, targetX)); 
         return;
     }
@@ -457,6 +464,45 @@ function onMouseDown(event) {
 }
 
 function onMouseUp() {
+    isDraggingBoo = false;
+}
+
+// --- Handler untuk TOUCH (HP/Mobile) ---
+function onTouchStart(event) {
+    if (!isGameStarted || isPaused || !boo || event.target.tagName === 'BUTTON') return;
+    
+    const touch = event.touches[0];
+    mouse.x = (touch.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(touch.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+
+    const intersects = raycaster.intersectObjects(objectsFalling, true);
+    if (intersects.length > 0) {
+        let clickedObj = intersects[0].object;
+        while (clickedObj.parent && clickedObj.parent !== scene) {
+            clickedObj = clickedObj.parent;
+        }
+        boo.position.x = clickedObj.position.x; 
+        return; 
+    }
+
+    const booIntersects = raycaster.intersectObject(boo, true);
+    if (booIntersects.length > 0) {
+        isDraggingBoo = true;
+        event.preventDefault(); 
+    }
+}
+
+function onTouchMove(event) {
+    if (!isGameStarted || isPaused || !boo || !isDraggingBoo) return;
+    
+    event.preventDefault(); 
+    const touch = event.touches[0];
+    const targetX = getMouse3DTargetX(touch.clientX, touch.clientY);
+    boo.position.x = Math.max(-4.0, Math.min(4.0, targetX)); 
+}
+
+function onTouchEnd() {
     isDraggingBoo = false;
 }
 

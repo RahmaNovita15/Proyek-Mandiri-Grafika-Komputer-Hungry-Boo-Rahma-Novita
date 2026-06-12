@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Hungry Boo</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +19,7 @@
             font-family: 'Fredoka', sans-serif;
             background-color: #bbf2f6;
             user-select: none;
+            touch-action: none; /* Mencegah gesture default browser di HP */
         }
 
         canvas {
@@ -401,6 +402,83 @@
             margin-top: 10px;
             display: block;
             line-height: 1;
+        }
+
+        /* ==========================================
+           06. RESPONSIVE FOR SMARTPHONE (LAYAR HP)
+           ========================================== */
+        @media (max-width: 768px) {
+            #start-title {
+                font-size: 60px;
+                text-shadow: 3px 3px 0px #ffffff, 6px 6px 0px rgba(41, 122, 190, 0.25);
+            }
+            .heart-bar {
+                top: 15px;
+                font-size: 18px;
+            }
+            #hearts-left { left: 15px; }
+            #hearts-right { right: 15px; }
+
+            .left-hud-container {
+                top: 15px;
+                left: 15px;
+                width: 130px;
+                gap: 8px;
+            }
+            #ui-hud-card {
+                padding: 10px;
+                border-radius: 15px;
+            }
+            #ui-hud-card h2 {
+                font-size: 13px;
+            }
+            .standalone-btn {
+                padding: 10px;
+                font-size: 13px;
+            }
+
+            #ui-score-card {
+                top: 15px;
+                right: 15px;
+                width: 130px;
+                padding: 10px;
+                border-radius: 15px;
+            }
+            .main-score-label { font-size: 11px; }
+            .main-score-value { font-size: 24px; }
+            .last-score-box {
+                margin-top: 5px;
+                padding-top: 4px;
+                font-size: 11px;
+            }
+
+            #ui-warning-card {
+                top: 135px;
+                right: 15px;
+                width: 130px;
+                padding: 8px 10px;
+                border-radius: 15px;
+            }
+            #ui-warning-card p { font-size: 10px; }
+
+            .game-over-card {
+                flex-direction: column-reverse;
+                gap: 20px;
+                padding: 25px;
+                text-align: center;
+            }
+            .go-left-side h2 {
+                text-align: center;
+                font-size: 26px;
+                margin-bottom: 15px;
+            }
+            .go-right-side {
+                width: 100%;
+                box-sizing: border-box;
+                min-height: auto;
+                padding: 15px;
+            }
+            .go-right-side .final-score { font-size: 48px; }
         }
     </style>
 
